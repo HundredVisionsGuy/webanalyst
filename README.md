@@ -20,7 +20,7 @@ For this project, we'll be using the git branching model from [A successful Git 
 * Set up the tests so that with a flag in the command, we run all tests on project folder (not tests/test_files/project)
 * Create a report format to report back findings from a project
 * Identify what errors the HTML validator does NOT catch
-* Identify how to catch those errors through AdvancedHTMLParser
+* Identify how to catch those errors through BeautifulSoup
 
 ## Structure
 This project will be structured by levels and concepts.

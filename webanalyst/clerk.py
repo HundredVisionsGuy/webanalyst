@@ -3,7 +3,7 @@ import collections
 import re
 from pathlib import Path
 
-import AdvancedHTMLParser as h_parser
+from bs4 import BeautifulSoup
 
 working_dir = Path.cwd()
 # sentence splitting patterns
@@ -64,26 +64,23 @@ def get_file_name(path):
 
 def get_css_from_style_tag(path):
     full_code = file_to_string(path)
-    parser = h_parser.AdvancedHTMLParser()
-    parser.parseStr(full_code)
-    css_advancedTag = parser.getElementsByTagName("style")
-    return css_advancedTag[0].innerText
+    soup = BeautifulSoup(full_code, "html.parser")
+    return soup.find_all("style")[0].get_text()
 
 
 def get_linked_css(contents_str):
     """returns a list of linked CSS files"""
+    soup = BeautifulSoup(contents_str, "html.parser")
+    linked_files = soup.find_all("link", href=True)
     filenames = []
-    parser = h_parser.AdvancedHTMLParser()
-    parser.parseStr(contents_str)
-    linked_files = parser.getElementsByTagName("link")
     if len(linked_files) > 1:
         for file in linked_files:
-            linked_file = file.getAttribute("href")
+            linked_file = file["href"]
             if "https://" in linked_file:
                 continue
             filenames.append(linked_file)
     elif len(linked_files) == 1:
-        filename = linked_files[0].getAttribute("href")
+        filename = linked_files[0]["href"]
         filenames.append(filename)
     else:
         return None
