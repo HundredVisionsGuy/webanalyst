@@ -165,3 +165,17 @@ def test_get_linked_css_for_one_filename(test_code_one):
 def test_get_linked_css_for_two_filenames(test_code_two):
     results = clerk.get_linked_css(test_code_two)
     assert "mystyles.css" in results and "styles.css" in results
+
+
+def test_style_text_preserves_css_and_uses_first_tag(tmp_path, monkeypatch):
+    path = tmp_path / "embedded.html"
+    css = 'p > span::before { content: "<"; }'
+    path.write_text("<style>" + css + "</style><style>body {}</style>")
+    monkeypatch.setattr(clerk, "working_dir", tmp_path)
+    assert clerk.get_css_from_style_tag(path.name) == css
+
+
+def test_linked_css_skips_incomplete_links():
+    code = '<link rel="stylesheet"><LINK HREF="local.css">'
+    assert clerk.get_linked_css(code) == ["local.css"]
+    assert clerk.get_linked_css("<head></head>") is None
